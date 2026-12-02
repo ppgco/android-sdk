@@ -189,6 +189,11 @@ internal class SharedPreferencesHelper(
         }
       }.toMap()
 
+  fun removeLiveActivitySubscriptions() {
+    val keys = sharedPreferences.all.keys.filter { it.startsWith(LA_SUBSCRIBER_PREFIX) }
+    sharedPreferences.edit { keys.forEach(::remove) }
+  }
+
   fun clearProjectData() {
     val liveActivitySubscriberKeys = sharedPreferences.all.keys.filter { it.startsWith(LA_SUBSCRIBER_PREFIX) }
 

@@ -93,6 +93,17 @@ class LiveActivityEndpointWorkerTest {
       assertEquals(ListenableWorker.Result.success(), result)
     }
 
+  @Test
+  fun `revoked access ends the update and keeps every subscription`() =
+    runTest {
+      apiService.exception = PushPushException("Illegal access to use-case", 403)
+
+      val result = worker().doWork()
+
+      assertEquals(ListenableWorker.Result.success(), result)
+      assertEquals(mapOf("live-1" to "live-sub-1", "live-2" to "live-sub-2"), preferences.getLiveActivitySubscriptions())
+    }
+
   private fun worker() =
     TestListenableWorkerBuilder<LiveActivityEndpointWorker>(
       context = getApplicationContext(),

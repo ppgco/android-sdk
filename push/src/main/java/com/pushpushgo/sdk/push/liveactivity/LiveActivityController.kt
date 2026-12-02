@@ -4,6 +4,8 @@ import android.app.Application
 import android.content.Intent
 import android.os.Build
 import com.pushpushgo.sdk.push.PushNotificationsCallbacks
+import com.pushpushgo.sdk.push.exception.PushPushException
+import com.pushpushgo.sdk.push.exception.isAccessRevoked
 import com.pushpushgo.sdk.push.liveactivity.data.LiveActivityPayloadParser
 import com.pushpushgo.sdk.push.network.ApiRepository
 import com.pushpushgo.sdk.push.network.SharedPreferencesHelper
@@ -11,6 +13,7 @@ import com.pushpushgo.sdk.push.utils.logError
 import com.pushpushgo.sdk.push.utils.logWarning
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Owns the Live Activity subsystem (persistence + manager + push handler) and
@@ -31,6 +34,8 @@ internal class LiveActivityController(
   private val manager: LiveActivityManager? by lazy {
     if (Build.VERSION.SDK_INT >= 36) LiveActivityManager(persistence) else null
   }
+
+  private val catchUpsInProgress: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
   val handler: LiveActivityHandler? by lazy {
     val manager = manager ?: return@lazy null
@@ -61,10 +66,14 @@ internal class LiveActivityController(
                 liveDataVersion = liveDataVersion,
                 subscriberId = laSubscriberId,
               )
-            }.onFailure { logError("Failed to send LA statistics event $statisticsType for $laId", it) }
+            }.onFailure {
+              logError("Failed to send LA statistics event $statisticsType for $laId", it)
+              if (it.isAccessRevoked()) removeAllActivities()
+            }
           }
         }
       },
+      catchUpUntracked = ::catchUpIfSubscribed,
     )
   }
 
@@ -78,10 +87,21 @@ internal class LiveActivityController(
 
   fun getActiveLiveActivities(): List<LiveActivity> = manager?.getActiveActivities()?.map { it.toLiveActivity() } ?: emptyList()
 
+  private fun removeAllActivities() {
+    logWarning("Live Activities are no longer available for this key, removing them")
+    manager?.getActiveActivities()?.forEach { handler?.removeActivity(it.id) }
+    sharedPref.removeLiveActivitySubscriptions()
+  }
+
   suspend fun subscribe(liveActivityId: String) {
-    val laSubscriberId = apiRepository.subscribeToLiveActivity(liveActivityId)
+    val laSubscriberId =
+      try {
+        apiRepository.subscribeToLiveActivity(liveActivityId)
+      } catch (e: PushPushException) {
+        if (e.isAccessRevoked()) removeAllActivities()
+        throw e
+      }
     sharedPref.setLiveActivitySubscriberId(liveActivityId, laSubscriberId)
-    // Subscribing again shows an activity the user dismissed before.
     manager?.clearDismissal(liveActivityId)
     // Catch up: render the current state for subscribers that joined after the
     // `start` push was already delivered (no-op if the LA isn't live yet).
@@ -94,7 +114,12 @@ internal class LiveActivityController(
       logWarning("Not subscribed to live activity $liveActivityId")
       return
     }
-    apiRepository.unsubscribeFromLiveActivity(liveActivityId, laSubscriberId)
+    try {
+      apiRepository.unsubscribeFromLiveActivity(liveActivityId, laSubscriberId)
+    } catch (e: PushPushException) {
+      if (!e.isAccessRevoked()) throw e
+      removeAllActivities()
+    }
     handler?.removeActivity(liveActivityId)
     sharedPref.removeLiveActivitySubscriberId(liveActivityId)
   }
@@ -134,5 +159,20 @@ internal class LiveActivityController(
     val json = apiRepository.fetchLiveActivity(liveNotificationId) ?: return
     val envelope = LiveActivityPayloadParser.buildCatchUpEnvelope(json) ?: return
     handler.handlePush(envelope)
+  }
+
+  // Pushes queued while offline arrive together, and one fetch is enough for all of them.
+  private suspend fun catchUpIfSubscribed(liveNotificationId: String): Boolean {
+    if (sharedPref.getLiveActivitySubscriberId(liveNotificationId).isEmpty()) return false
+
+    if (catchUpsInProgress.add(liveNotificationId)) {
+      try {
+        catchUp(liveNotificationId)
+      } finally {
+        catchUpsInProgress.remove(liveNotificationId)
+      }
+    }
+
+    return true
   }
 }

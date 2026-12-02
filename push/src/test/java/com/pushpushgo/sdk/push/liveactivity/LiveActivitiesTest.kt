@@ -12,6 +12,7 @@ import androidx.work.testing.WorkManagerTestInitHelper
 import com.pushpushgo.sdk.push.NotificationClickHandler
 import com.pushpushgo.sdk.push.PushNotificationsCallbacks
 import com.pushpushgo.sdk.push.PushNotificationsRuntime
+import com.pushpushgo.sdk.push.exception.PushPushException
 import com.pushpushgo.sdk.push.liveactivity.notification.LiveActivityNotificationChannel
 import com.pushpushgo.sdk.push.network.FakeApiService
 import com.pushpushgo.sdk.push.network.SharedPreferencesHelper
@@ -105,6 +106,19 @@ class LiveActivitiesTest {
         apiService.unsubscribedLiveActivityUrls,
       )
       assertTrue(preferences.getLiveActivitySubscriberId("live-1").isEmpty())
+    }
+
+  @Test
+  fun `unsubscribe with revoked access removes every subscription instead of failing`() =
+    runTest {
+      val liveActivities = createRuntime().liveActivities
+      preferences.setLiveActivitySubscriberId("live-1", "live-sub-1")
+      preferences.setLiveActivitySubscriberId("live-2", "live-sub-2")
+      apiService.exception = PushPushException("Illegal access to use-case", 403)
+
+      liveActivities.unsubscribe("live-1")
+
+      assertTrue(preferences.getLiveActivitySubscriptions().isEmpty())
     }
 
   @Test

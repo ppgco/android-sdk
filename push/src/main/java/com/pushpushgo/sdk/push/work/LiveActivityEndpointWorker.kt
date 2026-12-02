@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.pushpushgo.sdk.core.api.Config
+import com.pushpushgo.sdk.push.exception.isAccessRevoked
 import com.pushpushgo.sdk.push.exception.isTransientApiError
 import com.pushpushgo.sdk.push.network.ApiRepository
 import com.pushpushgo.sdk.push.network.DefaultApiServiceFactory
@@ -18,8 +19,9 @@ import kotlinx.coroutines.CancellationException
  * Points every Live Activity subscription of the current project at a new push token, so Live
  * Activity pushes keep arriving after the token changes.
  *
- * A subscription the API rejects (e.g. of a live notification that already ended) is skipped. A
- * transient error retries the whole update, which the API accepts repeatedly.
+ * A subscription the API rejects (e.g. of a live notification that already ended) is skipped, and a
+ * 401 or 403 ends the update but keeps the subscriptions, which the activities on screen still use.
+ * A transient error retries the whole update, which the API accepts repeatedly.
  */
 internal class LiveActivityEndpointWorker(
   context: Context,
@@ -56,6 +58,7 @@ internal class LiveActivityEndpointWorker(
         throw e
       } catch (e: Throwable) {
         logError("Live Activity $liveNotificationId endpoint update failed", e)
+        if (e.isAccessRevoked()) return Result.success()
         if (e.isTransientApiError()) shouldRetry = true
       }
     }
