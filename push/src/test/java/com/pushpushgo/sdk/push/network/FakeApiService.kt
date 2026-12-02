@@ -81,7 +81,7 @@ internal class FakeApiService : ApiService {
     url: String,
     token: String,
     body: LiveActivityEventsRequest,
-  ) = respond { Response.success<Void>(null) }
+  ): Response<Void> = error("not used")
 
   override suspend fun subscribeLiveActivity(
     url: String,
