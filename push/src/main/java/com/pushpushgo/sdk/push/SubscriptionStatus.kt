@@ -11,8 +11,14 @@ sealed interface SubscriptionStatus {
   data object Unsubscribed : SubscriptionStatus
 
   /** The backend has confirmed an active subscription with [subscriberId] in [projectId]. */
-  data class Subscribed(
+  class Subscribed(
     val subscriberId: String,
     val projectId: String,
-  ) : SubscriptionStatus
+  ) : SubscriptionStatus {
+    override fun equals(other: Any?): Boolean = other is Subscribed && subscriberId == other.subscriberId && projectId == other.projectId
+
+    override fun hashCode(): Int = 31 * subscriberId.hashCode() + projectId.hashCode()
+
+    override fun toString(): String = "Subscribed(subscriberId=$subscriberId, projectId=$projectId)"
+  }
 }
