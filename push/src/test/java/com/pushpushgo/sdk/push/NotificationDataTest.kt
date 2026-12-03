@@ -1,16 +1,22 @@
 package com.pushpushgo.sdk.push
 
-import android.content.Intent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pushpushgo.sdk.push.dto.PushPushGoNotification
 import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @RunWith(AndroidJUnit4::class)
 class NotificationDataTest {
-  private val notification =
-    """{"badge":1,"sound":"default","vibrate":"true","title":"Notification title","body":"Notification body","priority":0,"click_action":"APP_PUSH_CLICK"}"""
+  private val pushData =
+    mapOf(
+      "project" to "project ID",
+      "campaign" to "campaign ID",
+      "redirectLink" to "https://pushpushgo.com/pl/blog",
+      "notification" to
+        """{"badge":1,"sound":"default","vibrate":"true","title":"Notification title","body":"Notification body","priority":0,"click_action":"APP_PUSH_CLICK"}""",
+    )
 
   private val expected =
     PushPushGoNotification(
@@ -22,45 +28,20 @@ class NotificationDataTest {
     )
 
   @Test
-  fun `notification details are read from an intent`() {
-    val intent =
-      Intent()
-        .putExtra("campaign", "campaign ID")
-        .putExtra("redirectLink", "https://pushpushgo.com/pl/blog")
-        .putExtra("notification", notification)
-
-    val details = PushNotifications.getNotificationDetails(intent)
-
-    assertEquals(expected, details)
+  fun `notification details are read from a map`() {
+    assertEquals(expected, PushNotifications.getNotificationDetails(pushData))
   }
 
   @Test
-  fun `notification details are read from a map`() {
-    val data =
-      mapOf(
-        "campaign" to "campaign ID",
-        "redirectLink" to "https://pushpushgo.com/pl/blog",
-        "notification" to notification,
-      )
-
-    val details = PushNotifications.getNotificationDetails(data)
-
-    assertEquals(expected, details)
+  fun `notification data is from PushPushGo`() {
+    assertTrue(PushNotifications.isPushPushGoNotification(pushData))
   }
 
   @Test
   fun `an action without a link does not prevent reading notification details`() {
-    val data =
-      mapOf(
-        "campaign" to "campaign ID",
-        "redirectLink" to "https://pushpushgo.com/pl/blog",
-        "notification" to notification,
-        "actions" to
-          """[{"link":"https://pushpushgo.com","action":"ACTION_PUSH","title":"Test action"},{"link":null,"action":"ACTION_PUSH","title":"Test action"}]""",
-      )
+    val actions =
+      """[{"link":"https://pushpushgo.com","action":"ACTION_PUSH","title":"Test action"},{"link":null,"action":"ACTION_PUSH","title":"Test action"}]"""
 
-    val details = PushNotifications.getNotificationDetails(data)
-
-    assertEquals(expected, details)
+    assertEquals(expected, PushNotifications.getNotificationDetails(pushData + ("actions" to actions)))
   }
 }

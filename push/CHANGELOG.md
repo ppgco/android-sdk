@@ -57,6 +57,7 @@
 - All **`PushPushGoNotification`** fields are now non-nullable.
 - **`PushPushGoNotification`** is no longer a data class.
 - Renamed `isPPGoPush(...)` to `isPushPushGoNotification(...)`.
+- Removed `getNotificationDetails(Intent?)`.
 
 #### Handlers
 - Renamed handlers:

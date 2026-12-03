@@ -313,13 +313,6 @@ val pushPushGoNotification: PushPushGoNotification? =
     PushNotifications.getNotificationDetails(notificationDataMap)
 ```
 
-or pass the notification intent directly:
-
-```kotlin
-val pushPushGoNotification: PushPushGoNotification? =
-    PushNotifications.getNotificationDetails(intent)
-```
-
 ---
 
 ## Troubleshooting

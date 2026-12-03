@@ -21,6 +21,7 @@ internal class SharedPreferencesHelper(
     private const val CUSTOM_INTENT_FLAGS = "_PushPushGoSDK_custom_intent_flags_"
     private const val LA_SUBSCRIBER_PREFIX = "_PushPushGoSDK_la_sub_"
     private const val INSTALLATION_ID = "_PushPushGoSDK_installation_id_"
+    private const val CLICK_VERIFICATION_KEY = "_PushPushGoSDK_click_verification_key_"
     private const val OWNER_PROJECT_ID = "_PushPushGoSDK_owner_project_id_"
     private const val OWNER_API_KEY = "_PushPushGoSDK_owner_api_key_"
     private const val OWNER_API_URL = "_PushPushGoSDK_owner_api_url_"
@@ -147,6 +148,13 @@ internal class SharedPreferencesHelper(
       sharedPreferences.getString(INSTALLATION_ID, null)
         ?: UUID.randomUUID().toString().also {
           sharedPreferences.edit { putString(INSTALLATION_ID, it) }
+        }
+
+  val clickVerificationKey: String
+    get() =
+      sharedPreferences.getString(CLICK_VERIFICATION_KEY, null)
+        ?: UUID.randomUUID().toString().also {
+          sharedPreferences.edit { putString(CLICK_VERIFICATION_KEY, it) }
         }
 
   fun onPushTokenUpdated(

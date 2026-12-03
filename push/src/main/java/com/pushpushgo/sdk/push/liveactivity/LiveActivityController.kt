@@ -44,6 +44,7 @@ internal class LiveActivityController(
       scope = scope,
       manager = manager,
       apiRepository = apiRepository,
+      clickVerificationKey = sharedPref.clickVerificationKey,
       onEvent = { eventType, laId, _, _, liveDataVersion ->
         // Report the lifecycle events that have a statistics type.
         val statisticsType =

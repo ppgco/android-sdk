@@ -291,31 +291,22 @@ object PushNotifications {
     requireRuntime().unsubscribe()
   }
 
-  /**
-   * Checks whether the given notification intent belongs to PushPushGo.
-   */
+  /** Returns whether the intent comes from a tap on a PushPushGo notification. */
   @JvmStatic
-  fun isPushPushGoNotification(notificationIntent: Intent?): Boolean = notificationIntent?.hasExtra("project") == true
+  fun isPushPushGoNotification(notificationIntent: Intent?): Boolean {
+    if (notificationIntent == null) return false
 
-  /**
-   * Checks whether the given notification data belongs to PushPushGo.
-   */
+    return runtime?.isVerifiedClickIntent(notificationIntent) ?: false
+  }
+
+  /** Returns whether the push data is from PushPushGo. */
   @JvmStatic
   fun isPushPushGoNotification(notificationData: Map<String, String>): Boolean = notificationData.containsKey("project")
 
-  /**
-   * Retrieves PushPushGo notification details from the given intent.
-   */
-  @JvmStatic
-  fun getNotificationDetails(notificationIntent: Intent?): PushPushGoNotification? =
-    deserializeNotificationData(notificationIntent?.extras)?.mapToDto()
-
-  /**
-   * Retrieves PushPushGo notification details from the given data payload.
-   */
+  /** Returns the notification details from the push data, or `null` if it isn't a PushPushGo notification. */
   @JvmStatic
   fun getNotificationDetails(notificationData: Map<String, String>): PushPushGoNotification? =
-    deserializeNotificationData(notificationData.mapToBundle())?.mapToDto()
+    runCatching { deserializeNotificationData(notificationData.mapToBundle()) }.getOrNull()?.mapToDto()
 
   /**
    * Handles a PushPushGo notification click, including Live Activity notifications,

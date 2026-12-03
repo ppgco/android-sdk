@@ -46,7 +46,6 @@ public final class com/pushpushgo/sdk/push/PushNotifications {
 	public static final fun getApiKey ()Ljava/lang/String;
 	public static final fun getCustomClickIntentFlags ()I
 	public static final fun getLiveActivities ()Lcom/pushpushgo/sdk/push/liveactivity/LiveActivities;
-	public static final fun getNotificationDetails (Landroid/content/Intent;)Lcom/pushpushgo/sdk/push/dto/PushPushGoNotification;
 	public static final fun getNotificationDetails (Ljava/util/Map;)Lcom/pushpushgo/sdk/push/dto/PushPushGoNotification;
 	public static final fun getProjectId ()Ljava/lang/String;
 	public static final fun getPushSubscriptionProvider ()Lcom/pushpushgo/sdk/core/api/PushSubscriptionProvider;

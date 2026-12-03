@@ -325,12 +325,19 @@ internal class PushNotificationsRuntime(
     check(!isReleased) { "This instance has been released" }
   }
 
+  fun isVerifiedClickIntent(intent: Intent): Boolean {
+    val verificationKey = intent.getStringExtra(PushNotificationDelegate.CLICK_VERIFICATION_KEY_EXTRA)
+    return verificationKey == sharedPreferencesHelper.clickVerificationKey
+  }
+
   fun handleBackgroundNotificationClick(
     intent: Intent?,
     overrideFlags: Int,
   ) {
+    if (intent == null || !isVerifiedClickIntent(intent)) return
+
     if (liveActivities.handleClick(intent, overrideFlags)) return
-    if (intent?.hasExtra(PushNotificationDelegate.PROJECT_ID_EXTRA) != true) return
+    if (!intent.hasExtra(PushNotificationDelegate.PROJECT_ID_EXTRA)) return
 
     val intentProjectId = intent.getStringExtra(PushNotificationDelegate.PROJECT_ID_EXTRA)
     val intentSubscriberId = intent.getStringExtra(PushNotificationDelegate.SUBSCRIBER_ID_EXTRA).orEmpty()
