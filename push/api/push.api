@@ -31,13 +31,6 @@ public final class com/pushpushgo/sdk/push/BeaconTagStrategy : java/lang/Enum {
 	public static fun values ()[Lcom/pushpushgo/sdk/push/BeaconTagStrategy;
 }
 
-public final class com/pushpushgo/sdk/push/BuildConfig {
-	public static final field BUILD_TYPE Ljava/lang/String;
-	public static final field DEBUG Z
-	public static final field LIBRARY_PACKAGE_NAME Ljava/lang/String;
-	public fun <init> ()V
-}
-
 public abstract interface class com/pushpushgo/sdk/push/InvalidProjectIdHandler {
 	public abstract fun onInvalidProjectId (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 }
@@ -53,7 +46,6 @@ public final class com/pushpushgo/sdk/push/PushNotifications {
 	public static final fun getApiKey ()Ljava/lang/String;
 	public static final fun getCustomClickIntentFlags ()I
 	public static final fun getLiveActivities ()Lcom/pushpushgo/sdk/push/liveactivity/LiveActivities;
-	public static final fun getNotificationDetails (Landroid/content/Intent;)Lcom/pushpushgo/sdk/push/dto/PushPushGoNotification;
 	public static final fun getNotificationDetails (Ljava/util/Map;)Lcom/pushpushgo/sdk/push/dto/PushPushGoNotification;
 	public static final fun getProjectId ()Ljava/lang/String;
 	public static final fun getPushSubscriptionProvider ()Lcom/pushpushgo/sdk/core/api/PushSubscriptionProvider;
@@ -92,10 +84,6 @@ public abstract interface class com/pushpushgo/sdk/push/SubscriptionStatus {
 
 public final class com/pushpushgo/sdk/push/SubscriptionStatus$Subscribed : com/pushpushgo/sdk/push/SubscriptionStatus {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
-	public final fun component1 ()Ljava/lang/String;
-	public final fun component2 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/pushpushgo/sdk/push/SubscriptionStatus$Subscribed;
-	public static synthetic fun copy$default (Lcom/pushpushgo/sdk/push/SubscriptionStatus$Subscribed;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/pushpushgo/sdk/push/SubscriptionStatus$Subscribed;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getProjectId ()Ljava/lang/String;
 	public final fun getSubscriberId ()Ljava/lang/String;
@@ -117,13 +105,6 @@ public abstract interface class com/pushpushgo/sdk/push/SubscriptionStatusCallba
 public final class com/pushpushgo/sdk/push/dto/PushPushGoNotification {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1 ()Ljava/lang/String;
-	public final fun component2 ()Ljava/lang/String;
-	public final fun component3 ()Ljava/lang/String;
-	public final fun component4 ()Ljava/lang/String;
-	public final fun component5 ()I
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)Lcom/pushpushgo/sdk/push/dto/PushPushGoNotification;
-	public static synthetic fun copy$default (Lcom/pushpushgo/sdk/push/dto/PushPushGoNotification;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IILjava/lang/Object;)Lcom/pushpushgo/sdk/push/dto/PushPushGoNotification;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBody ()Ljava/lang/String;
 	public final fun getCampaignId ()Ljava/lang/String;

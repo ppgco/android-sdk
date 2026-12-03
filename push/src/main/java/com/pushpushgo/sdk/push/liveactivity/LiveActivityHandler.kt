@@ -22,6 +22,7 @@ import com.pushpushgo.sdk.push.liveactivity.notification.LiveActivityIntents
 import com.pushpushgo.sdk.push.liveactivity.notification.LiveActivityNotificationChannel
 import com.pushpushgo.sdk.push.liveactivity.notification.LiveActivityRenderer
 import com.pushpushgo.sdk.push.network.ApiRepository
+import com.pushpushgo.sdk.push.push.PushNotificationDelegate
 import com.pushpushgo.sdk.push.utils.PendingIntentCompat
 import com.pushpushgo.sdk.push.utils.logDebug
 import com.pushpushgo.sdk.push.utils.logError
@@ -42,6 +43,7 @@ internal class LiveActivityHandler(
   private val scope: CoroutineScope,
   private val manager: LiveActivityManager,
   private val apiRepository: ApiRepository,
+  private val clickVerificationKey: String,
   private val onEvent: (
     (
       eventType: String,
@@ -445,6 +447,7 @@ internal class LiveActivityHandler(
     launcherIntent.putExtra(EXTRA_PROJECT_ID, activity.projectId)
     launcherIntent.putExtra(EXTRA_SUBSCRIBER_ID, activity.subscriberId)
     if (actionIndex >= 0) launcherIntent.putExtra(EXTRA_ACTION_INDEX, actionIndex)
+    launcherIntent.putExtra(PushNotificationDelegate.CLICK_VERIFICATION_KEY_EXTRA, clickVerificationKey)
 
     return PendingIntent.getActivity(
       context,

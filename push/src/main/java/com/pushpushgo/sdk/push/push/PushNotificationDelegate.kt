@@ -483,6 +483,7 @@ internal class PushNotificationDelegate(
       putExtra(PROJECT_ID_EXTRA, projectId)
       putExtra(SUBSCRIBER_ID_EXTRA, subscriberId)
       putExtra(LINK_EXTRA, link)
+      putExtra(CLICK_VERIFICATION_KEY_EXTRA, sharedPreferencesHelper.clickVerificationKey)
 
       // Without these flags an already-running task is merely brought to the
       // front and the intent (with the click extras) is never delivered to the
@@ -516,5 +517,6 @@ internal class PushNotificationDelegate(
     const val PROJECT_ID_EXTRA = "project"
     const val SUBSCRIBER_ID_EXTRA = "subscriber"
     const val LINK_EXTRA = "link"
+    const val CLICK_VERIFICATION_KEY_EXTRA = "click_verification_key"
   }
 }

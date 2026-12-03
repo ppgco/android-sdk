@@ -16,6 +16,7 @@ import com.pushpushgo.sdk.push.exception.PushPushException
 import com.pushpushgo.sdk.push.liveactivity.notification.LiveActivityNotificationChannel
 import com.pushpushgo.sdk.push.network.FakeApiService
 import com.pushpushgo.sdk.push.network.SharedPreferencesHelper
+import com.pushpushgo.sdk.push.push.PushNotificationDelegate
 import com.pushpushgo.sdk.push.testConfig
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -144,11 +145,31 @@ class LiveActivitiesTest {
         Intent()
           .putExtra(LiveActivityHandler.EXTRA_LIVE_ACTIVITY_ID, "live-1")
           .putExtra(LiveActivityHandler.EXTRA_DEEP_LINK, "app://match/1")
+          .putExtra(PushNotificationDelegate.CLICK_VERIFICATION_KEY_EXTRA, preferences.clickVerificationKey)
 
       runtime.handleBackgroundNotificationClick(intent, Intent.FLAG_ACTIVITY_NEW_TASK)
       runtime.handleBackgroundNotificationClick(intent, Intent.FLAG_ACTIVITY_NEW_TASK)
 
       assertEquals(listOf("app://match/1" to Intent.FLAG_ACTIVITY_NEW_TASK), clicks)
+    }
+
+  @Test
+  fun `background click handling ignores a click without a valid verification key`() =
+    runTest {
+      val clicks = mutableListOf<String>()
+      val callbacks =
+        PushNotificationsCallbacks().apply {
+          notificationClickHandler = NotificationClickHandler { _, url, _ -> clicks += url }
+        }
+      val runtime = createRuntime(callbacks)
+      val intent =
+        Intent()
+          .putExtra(LiveActivityHandler.EXTRA_LIVE_ACTIVITY_ID, "live-1")
+          .putExtra(LiveActivityHandler.EXTRA_DEEP_LINK, "app://match/1")
+
+      runtime.handleBackgroundNotificationClick(intent, Intent.FLAG_ACTIVITY_NEW_TASK)
+
+      assertTrue(clicks.isEmpty())
     }
 
   private fun TestScope.createRuntime(callbacks: PushNotificationsCallbacks = PushNotificationsCallbacks()) =

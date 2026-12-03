@@ -122,7 +122,8 @@ class ProjectSwitchTest {
       PushNotifications.handleBackgroundNotificationClick(
         Intent()
           .putExtra(PushNotificationDelegate.PROJECT_ID_EXTRA, config.projectId)
-          .putExtra(PushNotificationDelegate.SUBSCRIBER_ID_EXTRA, "subscriber"),
+          .putExtra(PushNotificationDelegate.SUBSCRIBER_ID_EXTRA, "subscriber")
+          .putExtra(PushNotificationDelegate.CLICK_VERIFICATION_KEY_EXTRA, preferences.clickVerificationKey),
       )
 
       assertEquals(Triple(config.projectId, "subscriber", otherConfig.projectId), invalidProject)
