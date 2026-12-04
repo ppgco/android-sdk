@@ -33,6 +33,8 @@ Android SDK for integrating push notifications into your application. Supports b
 
 ## Installation
 
+> If you also use the [In-App Messages SDK](../inapp/README.md), keep both SDKs on the same version.
+
 ### Requirements
 
 - Android API 26+
@@ -69,12 +71,12 @@ app/google-services.json
 firebase-bom = "34.1.0"
 firebase-messaging = "25.0.0"
 google-gms-google-services = "4.4.3"
-pushpushgo-sdk-push = "4.0.0"
+pushpushgo = "4.0.0"
 
 [libraries]
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
 firebase-messaging = { module = "com.google.firebase:firebase-messaging", version.ref = "firebase-messaging" }
-pushpushgo-sdk-push = { module = "com.pushpushgo:sdk-push", version.ref = "pushpushgo-sdk-push" }
+pushpushgo-sdk-push = { module = "com.pushpushgo:sdk-push", version.ref = "pushpushgo" }
 
 [plugins]
 google-gms-google-services = { id = "com.google.gms.google-services", version.ref = "google-gms-google-services" }
@@ -131,14 +133,14 @@ app/agconnect-services.json
 hms-agconnect = "1.9.1.304"
 hms-push = "6.13.0.300"
 hms-update = "5.0.2.300"
-pushpushgo-sdk-push = "4.0.0"
+pushpushgo = "4.0.0"
 
 [libraries]
 hms-agconnect = { module = "com.huawei.agconnect:agconnect-core", version.ref = "hms-agconnect" }
 hms-push = { module = "com.huawei.hms:push", version.ref = "hms-push" }
 hms-update = { module = "com.huawei.hms:update", version.ref = "hms-update" }
 
-pushpushgo-sdk-push = { module = "com.pushpushgo:sdk-push", version.ref = "pushpushgo-sdk-push" }
+pushpushgo-sdk-push = { module = "com.pushpushgo:sdk-push", version.ref = "pushpushgo" }
 
 ```
 
