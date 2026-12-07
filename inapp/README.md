@@ -15,16 +15,18 @@ Android SDK for integrating in-app messages into your applications. Provides adv
 
 To enable in-app messages in your PushPushGo project, contact our support or your account manager. 
 
+> If you also use the [Push Notifications SDK](../push/README.md), keep both SDKs on the same version.
+
 ### Gradle setup
 
 ```toml
 # libs.versions.toml
 
 [versions]
-pushpushgo-sdk-inapp = "4.0.0"
+pushpushgo = "4.0.0"
 
 [libraries]
-pushpushgo-sdk-inapp = { module = "com.pushpushgo:sdk-inapp", version.ref = "pushpushgo-sdk-inapp" }
+pushpushgo-sdk-inapp = { module = "com.pushpushgo:sdk-inapp", version.ref = "pushpushgo" }
 ```
 
 ```kotlin
